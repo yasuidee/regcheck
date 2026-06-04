@@ -43,7 +43,7 @@ function computeMainIngredientSubstitution(
   country: string,
   category: string,
   product_form: string,
-): Substitution {
+): Substitution | null {
   const regs = getRegulations(finding.canonical_id!, country, category, product_form);
   const mostSevere = regs.sort((a, b) => severityScore(b.status) - severityScore(a.status))[0];
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -556,7 +556,7 @@ export default function HomePage() {
                 </div>
                 <div className="divide-y" style={{ borderColor: 'var(--line-soft)' }}>
                   {cr.findings.map((f, idx) => (
-                    <FindingRow key={idx} finding={f} allCountryResults={results.countryResults} />
+                    <FindingRow key={idx} finding={f} allCountryResults={results.countryResults} country={cr.country} category={category} />
                   ))}
                 </div>
               </div>
@@ -576,8 +576,59 @@ export default function HomePage() {
 
 // ─── Finding Row ─────────────────────────────────────────────────────────────
 
-function FindingRow({ finding, allCountryResults }: { finding: Finding; allCountryResults: CountryResult[] }) {
+function FindingRow({ finding, allCountryResults, country, category }: {
+  finding: Finding;
+  allCountryResults: CountryResult[];
+  country: string;
+  category: string;
+}) {
   const { status, ingredient_input, name_ja, name_en, reason, condition_note, source_name, source_url, amount, unit, canonical_id, substitution } = finding;
+  const [aiText, setAiText] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiShown, setAiShown] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  async function loadAiExplanation() {
+    if (aiShown) { setAiShown(false); return; }
+    setAiShown(true);
+    if (aiText) return; // already loaded
+    setAiLoading(true);
+    setAiText('');
+    abortRef.current = new AbortController();
+    try {
+      const res = await fetch('/api/explain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: abortRef.current.signal,
+        body: JSON.stringify({
+          ingredient_name: name_ja ?? ingredient_input,
+          name_en,
+          country,
+          category,
+          status: 'conditional',
+          condition_note,
+          source_name,
+          reason,
+          amount,
+          unit,
+        }),
+      });
+      if (!res.ok) { const d = await res.json(); throw new Error(d.error ?? 'explain failed'); }
+      const reader = res.body!.getReader();
+      const decoder = new TextDecoder();
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        setAiText(prev => prev + decoder.decode(value, { stream: true }));
+      }
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') {
+        setAiText('AI解説の取得に失敗しました。APIキーを確認してください。');
+      }
+    } finally {
+      setAiLoading(false);
+    }
+  }
 
   const crossCountry = allCountryResults
     .map(cr => {
@@ -642,6 +693,46 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
         {status === 'red' && name_ja && (name_ja.includes('赤色106') || name_ja.includes('赤色3号')) && (
           <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--check-soft)', color: 'var(--check)' }}>
             ⚠ 日本では使用可・輸出先で不可
+          </div>
+        )}
+
+        {/* AI explanation — yellow findings only */}
+        {status === 'yellow' && (
+          <div className="mt-2">
+            <button
+              onClick={loadAiExplanation}
+              className="no-print inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all"
+              style={{
+                background: aiShown ? 'var(--navy-700)' : 'var(--navy-800)',
+                color: aiShown ? '#fff' : 'var(--faint)',
+                border: '1px solid var(--navy-700)',
+              }}
+            >
+              <span style={{ fontSize: '10px', opacity: 0.8 }}>✦</span>
+              {aiShown ? 'AI解説を閉じる' : 'AI解説を見る'}
+            </button>
+
+            {aiShown && (
+              <div className="mt-2 rounded-lg px-3 py-2.5 text-[12px] space-y-2 accordion-body"
+                style={{ background: 'var(--navy-800)', border: '1px solid var(--navy-700)', color: '#e8edf5' }}>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                    style={{ background: 'var(--coral)', color: '#fff' }}>AI</span>
+                  <span className="text-[10px]" style={{ color: 'var(--faint)' }}>
+                    Claude による解説 — 判定はDBに基づきます
+                  </span>
+                </div>
+                {aiLoading ? (
+                  <div className="flex items-center gap-2" style={{ color: 'var(--faint)' }}>
+                    <div className="w-3 h-3 rounded-full border border-t-transparent animate-spin"
+                      style={{ borderColor: 'var(--faint)', borderTopColor: 'transparent' }} />
+                    <span className="text-[11px]">解説を生成中...</span>
+                  </div>
+                ) : (
+                  <p className="leading-relaxed whitespace-pre-wrap" style={{ color: '#d4dbe8' }}>{aiText}</p>
+                )}
+              </div>
+            )}
           </div>
         )}
 
