@@ -50,54 +50,41 @@ interface CountryResult {
   findings: Finding[];
 }
 
-// ─── Presets ─────────────────────────────────────────────────────────────────
+// ─── Constants ────────────────────────────────────────────────────────────────
 
-const PRESETS = [
+const CATEGORY_GROUPS = [
   {
-    label: '①宇治抹茶エキス 濃縮ヘルスティー',
-    product_name: '宇治抹茶エキス 濃縮ヘルスティー',
-    product_form: 'supplement',
-    ingredients: [
-      { id: '1', name: '緑茶カテキン（EGCG）', amount: '900', unit: 'mg' },
-      { id: '2', name: 'カフェイン', amount: '80', unit: 'mg' },
-      { id: '3', name: 'L-テアニン', amount: '200', unit: 'mg' },
-      { id: '4', name: 'ステビア', amount: '', unit: '' },
+    group: '飲料',
+    items: [
+      { value: 'tea',          icon: '🍵', label: 'お茶・緑茶',         product_form: 'beverage' },
+      { value: 'health_tea',   icon: '🌿', label: '健康茶・ハーブティー', product_form: 'beverage' },
+      { value: 'powder_drink', icon: '🧉', label: '粉末飲料・ミックス',   product_form: 'powder'   },
+      { value: 'beverage',     icon: '🥤', label: '清涼飲料水・ジュース', product_form: 'beverage' },
     ],
-    countries: ['US', 'TW', 'EU'],
   },
   {
-    label: '②桜風味 紅白和菓子',
-    product_name: '桜風味 紅白和菓子',
-    product_form: 'powder',
-    ingredients: [
-      { id: '1', name: '食用赤色106号', amount: '', unit: '' },
-      { id: '2', name: '砂糖', amount: '', unit: '' },
-      { id: '3', name: '香料', amount: '', unit: '' },
+    group: 'サプリ・機能性',
+    items: [
+      { value: 'supplement',      icon: '💊', label: 'サプリメント・健康補助食品',  product_form: 'supplement' },
+      { value: 'functional_food', icon: '🌟', label: '機能性食品・栄養補助食品',   product_form: 'supplement' },
     ],
-    countries: ['US', 'TW'],
   },
   {
-    label: '③無添加 ほうじ茶',
-    product_name: '無添加 ほうじ茶（RTD）',
-    product_form: 'beverage',
-    ingredients: [
-      { id: '1', name: '茶葉', amount: '', unit: '' },
-      { id: '2', name: 'カフェイン', amount: '20', unit: 'mg' },
+    group: '加工食品',
+    items: [
+      { value: 'confection',     icon: '🍬', label: '菓子・スナック・グミ',       product_form: 'any' },
+      { value: 'dairy',          icon: '🥛', label: '乳製品・ヨーグルト・アイス', product_form: 'any' },
+      { value: 'processed_food', icon: '🍱', label: '加工食品・レトルト・その他', product_form: 'any' },
     ],
-    countries: ['US', 'TW'],
   },
 ];
 
-const PRODUCT_FORMS = [
-  { value: 'beverage', label: '茶飲料(RTD)' },
-  { value: 'supplement', label: '健康茶エキス・サプリ' },
-  { value: 'powder', label: '粉末飲料' },
-];
+const ALL_CATEGORIES = CATEGORY_GROUPS.flatMap(g => g.items);
 
 const COUNTRIES = [
   { code: 'US', flag: '🇺🇸', label: 'アメリカ(FDA)' },
-  { code: 'TW', flag: '🇹🇼', label: '台湾(TFDA)' },
-  { code: 'EU', flag: '🇪🇺', label: 'EU(参考)' },
+  { code: 'TW', flag: '🇹🇼', label: '台湾(TFDA)'   },
+  { code: 'EU', flag: '🇪🇺', label: 'EU(参考)'      },
 ];
 
 const INGREDIENT_SUGGESTIONS = [
@@ -111,44 +98,103 @@ const INGREDIENT_SUGGESTIONS = [
   '紅麹色素',
 ];
 
+const PRESETS = [
+  {
+    label: '①宇治抹茶エキス 濃縮ヘルスティー',
+    product_name: '宇治抹茶エキス 濃縮ヘルスティー',
+    category: 'health_tea',
+    ingredients: [
+      { id: '1', name: '緑茶カテキン（EGCG）', amount: '900', unit: 'mg' },
+      { id: '2', name: 'カフェイン',           amount: '80',  unit: 'mg' },
+      { id: '3', name: 'L-テアニン',           amount: '200', unit: 'mg' },
+      { id: '4', name: 'ステビア',             amount: '',    unit: ''   },
+    ],
+    countries: ['US', 'TW', 'EU'],
+  },
+  {
+    label: '②桜風味 紅白和菓子',
+    product_name: '桜風味 紅白和菓子',
+    category: 'confection',
+    ingredients: [
+      { id: '1', name: '食用赤色106号', amount: '', unit: '' },
+      { id: '2', name: '砂糖',         amount: '', unit: '' },
+      { id: '3', name: '香料',         amount: '', unit: '' },
+    ],
+    countries: ['US', 'TW'],
+  },
+  {
+    label: '③無添加 ほうじ茶',
+    product_name: '無添加 ほうじ茶（RTD）',
+    category: 'tea',
+    ingredients: [
+      { id: '1', name: '茶葉',   amount: '',  unit: ''   },
+      { id: '2', name: 'カフェイン', amount: '20', unit: 'mg' },
+    ],
+    countries: ['US', 'TW'],
+  },
+];
+
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function statusIcon(status: 'green' | 'red' | 'yellow') {
-  if (status === 'green') return '✓';
-  if (status === 'red') return '✕';
-  return '!';
-}
+function statusIcon(s: 'green' | 'red' | 'yellow') { return s === 'green' ? '✓' : s === 'red' ? '✕' : '!'; }
+function statusLabel(s: 'green' | 'red' | 'yellow') { return s === 'green' ? '適合' : s === 'red' ? 'NG' : '要確認'; }
+function overallLabel(s: 'green' | 'red' | 'yellow') { return s === 'green' ? '問題なし' : s === 'red' ? '輸出不可リスク' : '要確認'; }
 
-function statusLabel(status: 'green' | 'red' | 'yellow') {
-  if (status === 'green') return '適合';
-  if (status === 'red') return 'NG';
-  return '要確認';
-}
+// ─── Step Bar ─────────────────────────────────────────────────────────────────
 
-function overallLabel(overall: 'green' | 'red' | 'yellow') {
-  if (overall === 'green') return '問題なし';
-  if (overall === 'red') return '輸出不可リスク';
-  return '要確認';
-}
-
-function categoryForForm(form: string): string {
-  if (form === 'supplement') return 'health_tea';
-  if (form === 'powder') return 'powdered_beverage';
-  return 'tea';
+function StepBar({ step }: { step: 1 | 2 | 3 }) {
+  const steps = ['製品情報', '成分・対象国', '診断結果'];
+  return (
+    <div className="flex items-center gap-0 px-6 py-4 border-b no-print" style={{ borderColor: 'var(--line)', background: 'var(--card)' }}>
+      {steps.map((label, i) => {
+        const n = (i + 1) as 1 | 2 | 3;
+        const done = step > n;
+        const active = step === n;
+        return (
+          <div key={n} className="flex items-center flex-1 last:flex-none">
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <span
+                className="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center flex-shrink-0"
+                style={{
+                  background: done ? 'var(--go)' : active ? 'var(--coral)' : 'var(--line)',
+                  color: done || active ? '#fff' : 'var(--faint)',
+                }}
+              >
+                {done ? '✓' : n}
+              </span>
+              <span className="text-[12px] font-semibold hidden sm:block" style={{ color: active ? 'var(--ink)' : 'var(--faint)' }}>
+                {label}
+              </span>
+            </div>
+            {i < steps.length - 1 && (
+              <div className="flex-1 h-px mx-3" style={{ background: step > n ? 'var(--navy)' : 'var(--line)' }} />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
 export default function HomePage() {
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+
+  // Step 1 state
   const [productName, setProductName] = useState('');
-  const [productForm, setProductForm] = useState('beverage');
+  const [category, setCategory] = useState('');
+
+  // Step 2 state
   const [ingredients, setIngredients] = useState<IngredientInput[]>([
     { id: crypto.randomUUID(), name: '', amount: '', unit: 'mg' },
   ]);
   const [countries, setCountries] = useState<string[]>(['US', 'TW']);
+
+  // Step 3 state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [results, setResults] = useState<{ productName: string; productForm: string; countryResults: CountryResult[] } | null>(null);
+  const [results, setResults] = useState<{ productName: string; categoryLabel: string; countryResults: CountryResult[] } | null>(null);
 
   // ─── Actions ───────────────────────────────────────────────────────────────
 
@@ -165,63 +211,67 @@ export default function HomePage() {
   }
 
   function toggleCountry(code: string) {
-    setCountries(prev =>
-      prev.includes(code) ? prev.filter(c => c !== code) : [...prev, code]
-    );
+    setCountries(prev => prev.includes(code) ? prev.filter(c => c !== code) : [...prev, code]);
   }
 
   function loadPreset(preset: typeof PRESETS[number]) {
     setProductName(preset.product_name);
-    setProductForm(preset.product_form);
-    setIngredients(preset.ingredients);
+    setCategory(preset.category);
+    setIngredients(preset.ingredients.map(i => ({ ...i })));
     setCountries(preset.countries);
     setError('');
     setResults(null);
+    setStep(1);
+  }
+
+  function goStep2() {
+    if (!productName.trim()) { setError('製品名を入力してください。'); return; }
+    if (!category) { setError('製品カテゴリを選択してください。'); return; }
+    setError('');
+    setStep(2);
   }
 
   async function runAssessment() {
     const filled = ingredients.filter(i => i.name.trim());
-    if (!productName.trim()) { setError('製品名を入力してください。'); return; }
     if (filled.length === 0) { setError('少なくとも1つの成分を入力してください。'); return; }
     if (countries.length === 0) { setError('少なくとも1カ国を選択してください。'); return; }
     setError('');
     setLoading(true);
-    setResults(null);
+
+    const catInfo = ALL_CATEGORIES.find(c => c.value === category);
+    const product_form = catInfo?.product_form ?? 'any';
 
     try {
-      const category = categoryForForm(productForm);
-      const body = {
-        product_name: productName,
-        category,
-        product_form: productForm,
-        countries,
-        ingredients: filled.map(i => ({
-          name: i.name,
-          amount: i.amount ? parseFloat(i.amount) : null,
-          unit: i.unit || null,
-        })),
-      };
-
       const res = await fetch('/api/assess', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({
+          product_name: productName,
+          category,
+          product_form,
+          countries,
+          ingredients: filled.map(i => ({
+            name: i.name,
+            amount: i.amount ? parseFloat(i.amount) : null,
+            unit: i.unit || null,
+          })),
+        }),
       });
       const data = await res.json() as { assessment_id?: string; error?: string };
       if (!res.ok || !data.assessment_id) throw new Error(data.error ?? 'Assessment failed');
 
-      const productId = data.assessment_id;
-      // Fetch all assessments from results API
-      const r = await fetch(`/api/results/${productId}`);
+      const r = await fetch(`/api/results/${data.assessment_id}`);
       const d = await r.json() as { assessments?: { country: string; overall: string; findings: Finding[] }[]; error?: string };
       if (!r.ok) throw new Error(d.error ?? 'Failed to fetch results');
+
       const countryResults: CountryResult[] = (d.assessments ?? []).map(a => ({
         country: a.country,
         overall: (a.overall ?? 'yellow') as 'green' | 'red' | 'yellow',
         findings: a.findings ?? [],
       }));
 
-      setResults({ productName, productForm, countryResults });
+      setResults({ productName, categoryLabel: catInfo ? `${catInfo.icon} ${catInfo.label}` : category, countryResults });
+      setStep(3);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -232,21 +282,12 @@ export default function HomePage() {
   // ─── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex" style={{ height: 'calc(100vh - 53px - 46px)' }}>
-      {/* LEFT PANEL */}
-      <aside
-        className="w-[400px] min-w-[340px] flex-shrink-0 border-r overflow-y-auto flex flex-col"
-        style={{ borderColor: 'var(--line)', background: 'var(--card)' }}
-      >
-        {/* Panel header */}
-        <div className="px-6 py-5 border-b" style={{ borderColor: 'var(--line)', background: 'var(--navy-900)' }}>
-          <h2 className="text-white font-bold text-base">成分 規制診断</h2>
-          <p className="text-[13px] mt-0.5" style={{ color: 'var(--faint)' }}>
-            製品情報を入力して対象国の規制をチェック
-          </p>
-        </div>
+    <div className="min-h-full flex flex-col">
+      <StepBar step={step} />
 
-        <div className="flex-1 px-5 py-4 space-y-5">
+      {/* ── STEP 1: 製品情報 ─────────────────────────────────────────────── */}
+      {step === 1 && (
+        <div className="flex-1 max-w-2xl mx-auto w-full px-5 py-8 space-y-6">
           {/* Product name */}
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--muted)' }}>
@@ -257,31 +298,95 @@ export default function HomePage() {
               value={productName}
               onChange={e => setProductName(e.target.value)}
               placeholder="例: 健康緑茶ブレンド"
-              className="w-full text-sm rounded-lg px-3 py-2 focus:outline-none focus:ring-2 transition-shadow"
-              style={{
-                border: '1px solid var(--line)',
-                background: 'var(--paper)',
-                color: 'var(--ink)',
-              }}
+              className="w-full text-sm rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 transition-shadow"
+              style={{ border: '1px solid var(--line)', background: 'var(--card)', color: 'var(--ink)' }}
             />
           </div>
 
-          {/* Product form segmented control */}
+          {/* Category */}
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted)' }}>
-              製品形態
+            <label className="block text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--muted)' }}>
+              製品カテゴリ <span className="normal-case font-normal" style={{ color: 'var(--coral)' }}>必須</span>
             </label>
-            <div className="flex gap-1.5 flex-wrap">
-              {PRODUCT_FORMS.map(pf => (
+            <div className="space-y-4">
+              {CATEGORY_GROUPS.map(grp => (
+                <div key={grp.group}>
+                  <p className="text-[11px] font-semibold mb-2" style={{ color: 'var(--faint)', letterSpacing: '0.05em' }}>{grp.group}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {grp.items.map(cat => (
+                      <button
+                        key={cat.value}
+                        onClick={() => setCategory(cat.value)}
+                        className="flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all"
+                        style={{
+                          border: `2px solid ${category === cat.value ? 'var(--navy-700)' : 'var(--line)'}`,
+                          background: category === cat.value ? 'var(--navy-800)' : 'var(--card)',
+                          color: category === cat.value ? '#fff' : 'var(--ink)',
+                        }}
+                      >
+                        <span className="text-xl flex-shrink-0">{cat.icon}</span>
+                        <span className="text-[13px] font-medium leading-snug">{cat.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {error && (
+            <div className="text-sm rounded-lg px-3 py-2.5 flex items-start gap-2" style={{ background: 'var(--stop-soft)', color: 'var(--stop)' }}>
+              <span>⚠</span><span>{error}</span>
+            </div>
+          )}
+
+          <button
+            onClick={goStep2}
+            className="w-full py-3 rounded-xl font-bold text-sm text-white transition-all"
+            style={{ background: 'var(--coral)', boxShadow: '0 2px 8px rgba(255,107,92,0.3)' }}
+          >
+            次へ：成分を入力する →
+          </button>
+
+          {/* Presets */}
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted)' }}>
+              サンプル投入
+            </p>
+            <div className="space-y-1">
+              {PRESETS.map((preset, i) => (
                 <button
-                  key={pf.value}
-                  onClick={() => setProductForm(pf.value)}
-                  className={`seg-btn${productForm === pf.value ? ' active' : ''}`}
+                  key={i}
+                  onClick={() => loadPreset(preset)}
+                  className="w-full text-left px-3 py-2 text-[12px] rounded-lg transition-colors"
+                  style={{ color: 'var(--muted)', border: '1px solid var(--line-soft)', background: 'var(--paper)' }}
                 >
-                  {pf.label}
+                  {preset.label}
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── STEP 2: 成分・対象国 ──────────────────────────────────────────── */}
+      {step === 2 && (
+        <div className="flex-1 max-w-2xl mx-auto w-full px-5 py-8 space-y-6">
+          {/* Summary chip */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {(() => {
+              const cat = ALL_CATEGORIES.find(c => c.value === category);
+              return cat ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium"
+                  style={{ background: 'var(--navy-800)', color: '#fff' }}>
+                  {cat.icon} {cat.label}
+                </span>
+              ) : null;
+            })()}
+            <span className="text-sm font-semibold" style={{ color: 'var(--ink)' }}>{productName}</span>
+            <button onClick={() => { setError(''); setStep(1); }} className="ml-auto text-[11px] hover:underline" style={{ color: 'var(--navy-600)' }}>
+              ← 修正
+            </button>
           </div>
 
           {/* Ingredients */}
@@ -340,7 +445,7 @@ export default function HomePage() {
             </div>
             <button
               onClick={addIngredient}
-              className="mt-2 w-full py-2 text-sm rounded-lg border border-dashed transition-colors hover:border-navy"
+              className="mt-2 w-full py-2 text-sm rounded-lg border border-dashed transition-colors"
               style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}
             >
               + 成分を追加
@@ -366,14 +471,18 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Error */}
+          {/* Scope note */}
+          <div className="rounded-lg p-3 text-[11px]" style={{ background: 'var(--line-soft)', color: 'var(--muted)' }}>
+            <p className="font-semibold mb-0.5" style={{ color: 'var(--ink)' }}>診断対象外（MVP）</p>
+            <p>健康強調表示・製造施設登録・HSコード/関税・栄養成分表示の形式チェックは含まれません。</p>
+          </div>
+
           {error && (
-            <div className="text-sm rounded-lg px-3 py-2.5 flex items-start gap-2" style={{ background: 'var(--stop-soft)', color: 'var(--stop)', border: '1px solid var(--stop-soft)' }}>
+            <div className="text-sm rounded-lg px-3 py-2.5 flex items-start gap-2" style={{ background: 'var(--stop-soft)', color: 'var(--stop)' }}>
               <span>⚠</span><span>{error}</span>
             </div>
           )}
 
-          {/* Primary action */}
           <button
             onClick={runAssessment}
             disabled={loading}
@@ -382,132 +491,85 @@ export default function HomePage() {
           >
             {loading ? '診断中...' : '規制を診断する →'}
           </button>
-
-          {/* Sample presets */}
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider mb-1.5" style={{ color: 'var(--muted)' }}>
-              サンプル投入
-            </p>
-            <div className="space-y-1">
-              {PRESETS.map((preset, i) => (
-                <button
-                  key={i}
-                  onClick={() => loadPreset(preset)}
-                  className="w-full text-left px-3 py-2 text-[12px] rounded-lg transition-colors"
-                  style={{ color: 'var(--muted)', border: '1px solid var(--line-soft)', background: 'var(--paper)' }}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Scope note */}
-          <div className="rounded-lg p-3 text-[11px]" style={{ background: 'var(--line-soft)', color: 'var(--muted)' }}>
-            <p className="font-semibold mb-0.5" style={{ color: 'var(--ink)' }}>診断対象外（MVP）</p>
-            <p>健康強調表示の文言審査・製造施設登録・HSコード/関税・栄養成分表示の形式チェックは含まれません。</p>
-          </div>
         </div>
-      </aside>
+      )}
 
-      {/* RIGHT PANEL */}
-      <main className="flex-1 overflow-y-auto" style={{ background: 'var(--paper)' }}>
-        {!results && !loading && (
-          <div className="flex flex-col items-center justify-center h-full gap-4" style={{ color: 'var(--faint)' }}>
-            <div className="empty-ring flex-col gap-2">
-              <span className="text-4xl">⚖</span>
-              <span className="text-[13px] font-medium">診断結果がここに表示されます</span>
-            </div>
-            <p className="text-[12px] max-w-xs text-center">左パネルに製品情報を入力して「規制を診断する」を押してください</p>
-          </div>
-        )}
-
-        {loading && (
-          <div className="flex flex-col items-center justify-center h-full gap-3" style={{ color: 'var(--muted)' }}>
-            <div className="w-10 h-10 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: 'var(--navy-600)', borderTopColor: 'transparent' }}></div>
-            <p className="text-sm">規制データベースを照合中...</p>
-          </div>
-        )}
-
-        {results && (
-          <div className="p-6 space-y-5 rise">
-            {/* Header */}
-            <div className="rounded-xl p-4" style={{ background: 'var(--navy-800)', color: '#fff' }}>
-              <div className="flex items-start gap-3 flex-wrap">
-                <div className="flex-1 min-w-0">
-                  <h2 className="font-bold text-base leading-snug truncate">{results.productName}</h2>
-                  <p className="text-[12px] mt-0.5" style={{ color: 'var(--faint)' }}>
-                    {PRODUCT_FORMS.find(pf => pf.value === results.productForm)?.label}
-                  </p>
-                </div>
-                <div className="flex gap-1.5 flex-wrap flex-shrink-0 items-center">
-                  {results.countryResults.map(r => (
-                    <span
-                      key={r.country}
-                      className="px-2 py-0.5 rounded-full text-[11px] font-bold"
-                      style={{
-                        background: r.overall === 'green' ? 'var(--go-soft)' : r.overall === 'red' ? 'var(--stop-soft)' : 'var(--check-soft)',
-                        color: r.overall === 'green' ? 'var(--go)' : r.overall === 'red' ? 'var(--stop)' : 'var(--check)',
-                      }}
-                    >
-                      {COUNTRIES.find(c => c.code === r.country)?.flag} {overallLabel(r.overall)}
-                    </span>
-                  ))}
-                  <button
-                    onClick={() => window.print()}
-                    className="no-print ml-1 px-3 py-1 rounded-lg text-[11px] font-semibold transition-colors"
-                    style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)' }}
-                  >
-                    レポート出力 ↓
-                  </button>
-                </div>
+      {/* ── STEP 3: 診断結果 ──────────────────────────────────────────────── */}
+      {step === 3 && results && (
+        <div className="flex-1 max-w-3xl mx-auto w-full px-5 py-8 space-y-5 rise">
+          {/* Result header */}
+          <div className="rounded-xl p-4" style={{ background: 'var(--navy-800)', color: '#fff' }}>
+            <div className="flex items-start gap-3 flex-wrap">
+              <div className="flex-1 min-w-0">
+                <h2 className="font-bold text-base leading-snug">{results.productName}</h2>
+                <p className="text-[12px] mt-0.5" style={{ color: 'var(--faint)' }}>{results.categoryLabel}</p>
+              </div>
+              <div className="flex gap-1.5 items-center flex-wrap flex-shrink-0">
+                {results.countryResults.map(r => (
+                  <span key={r.country} className="px-2 py-0.5 rounded-full text-[11px] font-bold"
+                    style={{
+                      background: r.overall === 'green' ? 'var(--go-soft)' : r.overall === 'red' ? 'var(--stop-soft)' : 'var(--check-soft)',
+                      color: r.overall === 'green' ? 'var(--go)' : r.overall === 'red' ? 'var(--stop)' : 'var(--check)',
+                    }}>
+                    {COUNTRIES.find(c => c.code === r.country)?.flag} {overallLabel(r.overall)}
+                  </span>
+                ))}
+                <button
+                  onClick={() => window.print()}
+                  className="no-print ml-1 px-3 py-1 rounded-lg text-[11px] font-semibold transition-colors"
+                  style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)' }}
+                >
+                  レポート出力 ↓
+                </button>
               </div>
             </div>
-
-            {/* Country blocks */}
-            {results.countryResults.map(cr => {
-              const countryInfo = COUNTRIES.find(c => c.code === cr.country);
-              return (
-                <div key={cr.country} className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--line)', background: 'var(--card)' }}>
-                  {/* Country header */}
-                  <div
-                    className="px-4 py-3 flex items-center gap-3"
-                    style={{
-                      background: cr.overall === 'green' ? 'var(--go-soft)' : cr.overall === 'red' ? 'var(--stop-soft)' : 'var(--check-soft)',
-                      borderBottom: '1px solid var(--line)',
-                    }}
-                  >
-                    <span className="text-2xl">{countryInfo?.flag}</span>
-                    <span className="font-bold text-sm" style={{ color: 'var(--ink)' }}>{countryInfo?.label}</span>
-                    <span
-                      className="ml-auto px-3 py-0.5 rounded-full text-[12px] font-bold"
-                      style={{
-                        background: cr.overall === 'green' ? 'var(--go)' : cr.overall === 'red' ? 'var(--stop)' : 'var(--check)',
-                        color: '#fff',
-                      }}
-                    >
-                      {statusIcon(cr.overall)} {overallLabel(cr.overall)}
-                    </span>
-                  </div>
-
-                  {/* Findings */}
-                  <div className="divide-y" style={{ borderColor: 'var(--line-soft)' }}>
-                    {cr.findings.map((f, idx) => (
-                      <FindingRow key={idx} finding={f} allCountryResults={results.countryResults} />
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Disclaimer */}
-            <div className="rounded-xl p-4 text-[12px] space-y-1" style={{ background: 'var(--check-soft)', border: '1px solid var(--check-soft)', color: 'var(--check)' }}>
-              <p className="font-bold">⚠ 免責事項</p>
-              <p>本診断は事前スクリーニングであり、通関・適法性を保証しません。最終判断は当局の原文および規制専門家（RA）のレビューを必ず行ってください。各レコードのsource_urlとlast_verified_atを確認してください。</p>
+            <div className="mt-3 no-print">
+              <button
+                onClick={() => { setError(''); setStep(2); }}
+                className="text-[11px] hover:underline"
+                style={{ color: 'var(--faint)' }}
+              >
+                ← 成分を修正して再診断
+              </button>
             </div>
           </div>
-        )}
-      </main>
+
+          {/* Country blocks */}
+          {results.countryResults.map(cr => {
+            const countryInfo = COUNTRIES.find(c => c.code === cr.country);
+            return (
+              <div key={cr.country} className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--line)', background: 'var(--card)' }}>
+                <div className="px-4 py-3 flex items-center gap-3"
+                  style={{
+                    background: cr.overall === 'green' ? 'var(--go-soft)' : cr.overall === 'red' ? 'var(--stop-soft)' : 'var(--check-soft)',
+                    borderBottom: '1px solid var(--line)',
+                  }}>
+                  <span className="text-2xl">{countryInfo?.flag}</span>
+                  <span className="font-bold text-sm" style={{ color: 'var(--ink)' }}>{countryInfo?.label}</span>
+                  <span className="ml-auto px-3 py-0.5 rounded-full text-[12px] font-bold"
+                    style={{
+                      background: cr.overall === 'green' ? 'var(--go)' : cr.overall === 'red' ? 'var(--stop)' : 'var(--check)',
+                      color: '#fff',
+                    }}>
+                    {statusIcon(cr.overall)} {overallLabel(cr.overall)}
+                  </span>
+                </div>
+                <div className="divide-y" style={{ borderColor: 'var(--line-soft)' }}>
+                  {cr.findings.map((f, idx) => (
+                    <FindingRow key={idx} finding={f} allCountryResults={results.countryResults} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Disclaimer */}
+          <div className="rounded-xl p-4 text-[12px] space-y-1" style={{ background: 'var(--check-soft)', border: '1px solid var(--check-soft)', color: 'var(--check)' }}>
+            <p className="font-bold">⚠ 免責事項</p>
+            <p>本診断は事前スクリーニングであり、通関・適法性を保証しません。最終判断は当局の原文および規制専門家（RA）のレビューを必ず行ってください。</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -525,12 +587,10 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
     .filter(Boolean) as { country: string; status: 'green' | 'red' | 'yellow' }[];
 
   const hasDifference = crossCountry.length > 1 && new Set(crossCountry.map(c => c.status)).size > 1;
-  const stripClass = `strip-${status}`;
-  const badgeClass = `badge-${status}`;
 
   return (
-    <div className={`px-4 py-3 ${stripClass} flex gap-3 items-start`}>
-      <span className={`flex-shrink-0 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center mt-0.5 ${badgeClass}`}>
+    <div className={`px-4 py-3 strip-${status} flex gap-3 items-start`}>
+      <span className={`flex-shrink-0 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center mt-0.5 badge-${status}`}>
         {statusIcon(status)}
       </span>
 
@@ -545,7 +605,7 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
               {amount}{unit}
             </span>
           )}
-          <span className={`ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 ${badgeClass}`}>
+          <span className={`ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full flex-shrink-0 badge-${status}`}>
             {statusLabel(status)}
           </span>
         </div>
@@ -585,7 +645,6 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
           </div>
         )}
 
-        {/* Substitution section */}
         {substitution && <SubstitutionBlock sub={substitution} />}
       </div>
     </div>
@@ -596,33 +655,29 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
 
 function SubstitutionBlock({ sub }: { sub: Substitution }) {
   const isReformulate = sub.type === 'reformulate';
+  const isReplace = sub.type === 'replace';
 
   return (
-    <div
-      className="mt-2 rounded-lg px-3 py-2.5 text-[11px] space-y-1.5"
+    <div className="mt-2 rounded-lg px-3 py-2.5 text-[11px] space-y-1.5"
       style={{
-        background: isReformulate ? 'var(--stop-soft)' : sub.type === 'replace' ? 'var(--go-soft)' : 'var(--check-soft)',
-        border: `1px solid ${isReformulate ? 'var(--stop-soft)' : sub.type === 'replace' ? 'var(--go-soft)' : 'var(--check-soft)'}`,
-      }}
-    >
-      <p className="font-semibold" style={{ color: isReformulate ? 'var(--stop)' : sub.type === 'replace' ? 'var(--go)' : 'var(--check)' }}>
-        {sub.type === 'replace' && '↔ 代替候補（再判定:適合）'}
-        {sub.type === 'reduce' && '↓ 減量ガイド'}
-        {sub.type === 'change_form' && '⇄ 形態変更ガイド'}
-        {sub.type === 'reformulate' && '✕ 要処方変更'}
+        background: isReformulate ? 'var(--stop-soft)' : isReplace ? 'var(--go-soft)' : 'var(--check-soft)',
+        border: `1px solid ${isReformulate ? 'var(--stop-soft)' : isReplace ? 'var(--go-soft)' : 'var(--check-soft)'}`,
+      }}>
+      <p className="font-semibold" style={{ color: isReformulate ? 'var(--stop)' : isReplace ? 'var(--go)' : 'var(--check)' }}>
+        {sub.type === 'replace'    && '↔ 代替候補（再判定:適合）'}
+        {sub.type === 'reduce'     && '↓ 減量ガイド'}
+        {sub.type === 'change_form'&& '⇄ 形態変更ガイド'}
+        {sub.type === 'reformulate'&& '✕ 要処方変更'}
       </p>
       <p style={{ color: 'var(--ink)' }}>{sub.message}</p>
 
-      {sub.type === 'replace' && sub.alternatives && sub.alternatives.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 pt-0.5">
+      {isReplace && sub.alternatives && sub.alternatives.length > 0 && (
+        <div className="flex flex-wrap gap-2 pt-0.5">
           {sub.alternatives.map(alt => (
             <div key={alt.canonical_id} className="flex flex-col gap-0.5">
-              <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium"
-                style={{ background: 'var(--go)', color: '#fff' }}
-              >
-                <span>✓</span>
-                <span>{alt.name_ja}</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium"
+                style={{ background: 'var(--go)', color: '#fff' }}>
+                <span>✓</span><span>{alt.name_ja}</span>
               </span>
               {alt.attribute_note && (
                 <span className="text-[10px]" style={{ color: 'var(--muted)' }}>{alt.attribute_note}</span>
