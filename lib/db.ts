@@ -3,12 +3,21 @@ import path from 'path';
 import fs from 'fs';
 import type { Ingredient, Regulation, Product, Assessment, ProductItem, Finding } from './types';
 
-const DB_PATH = path.join(process.cwd(), 'data', 'regcheck.db');
+const IS_PROD = process.env.NODE_ENV === 'production';
+// Vercel: filesystem is read-only except /tmp; copy bundled DB there on first use
+const BUNDLED_PATH = path.join(process.cwd(), 'data', 'regcheck.db');
+const DB_PATH = IS_PROD ? '/tmp/regcheck.db' : BUNDLED_PATH;
 
-function ensureDataDir() {
-  const dir = path.dirname(DB_PATH);
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
+function ensureDb() {
+  if (IS_PROD) {
+    if (!fs.existsSync(DB_PATH)) {
+      if (fs.existsSync(BUNDLED_PATH)) {
+        fs.copyFileSync(BUNDLED_PATH, DB_PATH);
+      }
+    }
+  } else {
+    const dir = path.dirname(DB_PATH);
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   }
 }
 
@@ -16,7 +25,7 @@ let _db: Database.Database | null = null;
 
 export function getDb(): Database.Database {
   if (_db) return _db;
-  ensureDataDir();
+  ensureDb();
   _db = new Database(DB_PATH);
   _db.pragma('journal_mode = WAL');
   initSchema(_db);

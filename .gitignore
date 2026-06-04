@@ -1,8 +1,6 @@
 .next/
 node_modules/
-data/
 .env.local
 next-env.d.ts
-*.db
 *.db-shm
 *.db-wal

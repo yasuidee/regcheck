@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npm run seed && next build",
+  "framework": "nextjs",
+  "functions": {
+    "app/api/**": {
+      "maxDuration": 30
+    }
+  }
+}
