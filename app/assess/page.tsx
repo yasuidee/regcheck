@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import DisclaimerBanner from '@/components/DisclaimerBanner';
 import StepBar from '@/components/StepBar';
+import { categoryLabel } from '@/lib/categories';
 
 interface DraftData {
   productName: string;
@@ -28,11 +29,6 @@ const COUNTRIES = [
   },
 ];
 
-const CATEGORY_LABELS: Record<string, string> = {
-  tea: 'お茶・緑茶',
-  health_tea: '健康茶・ハーブティー',
-  powder_drink: '粉末飲料・ミックス',
-};
 
 export default function AssessPage() {
   const router = useRouter();
@@ -107,7 +103,7 @@ export default function AssessPage() {
             </div>
             <div>
               <p className="text-xs text-gray-400 font-medium mb-0.5">カテゴリ</p>
-              <p className="font-medium text-gray-700">{CATEGORY_LABELS[draft.category] ?? draft.category}</p>
+              <p className="font-medium text-gray-700">{categoryLabel(draft.category)}</p>
             </div>
             <div>
               <p className="text-xs text-gray-400 font-medium mb-0.5">成分数</p>

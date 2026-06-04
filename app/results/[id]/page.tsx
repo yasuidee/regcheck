@@ -6,6 +6,7 @@ import TrafficLight from '@/components/TrafficLight';
 import DisclaimerBanner from '@/components/DisclaimerBanner';
 import StepBar from '@/components/StepBar';
 import type { Assessment, Finding } from '@/lib/types';
+import { categoryLabel } from '@/lib/categories';
 
 interface ResultsData {
   product_name: string;
@@ -18,11 +19,6 @@ const COUNTRY_META: Record<string, { flag: string; name: string; authority: stri
   TW: { flag: '🇹🇼', name: '台湾', authority: 'TFDA' },
 };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  tea: 'お茶・緑茶',
-  health_tea: '健康茶・ハーブティー',
-  powder_drink: '粉末飲料・ミックス',
-};
 
 const STATUS_SORT: Record<string, number> = { red: 0, yellow: 1, green: 2 };
 
@@ -229,7 +225,7 @@ export default function ResultsPage() {
         <TrafficLight status={overallStatus} large />
         <div>
           <p className="font-semibold text-gray-900 text-sm">{data.product_name}</p>
-          <p className="text-xs text-gray-600 mt-0.5">{CATEGORY_LABELS[data.category] ?? data.category} — {overallMsg}</p>
+          <p className="text-xs text-gray-600 mt-0.5">{categoryLabel(data.category)} — {overallMsg}</p>
         </div>
         <div className="ml-auto flex gap-2 no-print">
           <button

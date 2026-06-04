@@ -5,12 +5,12 @@ import { useRouter } from 'next/navigation';
 import IngredientTable, { IngredientEntry } from '@/components/IngredientTable';
 import DisclaimerBanner from '@/components/DisclaimerBanner';
 import StepBar from '@/components/StepBar';
+import { CATEGORIES } from '@/lib/categories';
 
-const CATEGORIES = [
-  { value: 'tea',          label: '🍵 お茶・緑茶' },
-  { value: 'health_tea',   label: '🌿 健康茶・ハーブティー' },
-  { value: 'powder_drink', label: '🧉 粉末飲料・ミックス' },
-];
+const CATEGORY_GROUPS = CATEGORIES.reduce<Record<string, typeof CATEGORIES>>((acc, c) => {
+  (acc[c.group] ??= []).push(c);
+  return acc;
+}, {});
 
 export default function HomePage() {
   const router = useRouter();
@@ -62,24 +62,31 @@ export default function HomePage() {
               <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
                 製品カテゴリ
               </label>
-              <div className="flex flex-col gap-1.5">
-                {CATEGORIES.map(c => (
-                  <label key={c.value} className="flex items-center gap-2.5 cursor-pointer group">
-                    <input
-                      type="radio"
-                      name="category"
-                      value={c.value}
-                      checked={category === c.value}
-                      onChange={() => setCategory(c.value)}
-                      className="w-4 h-4 accent-coral"
-                    />
-                    <span className={[
-                      'text-sm transition-colors',
-                      category === c.value ? 'text-navy font-medium' : 'text-gray-600 group-hover:text-navy',
-                    ].join(' ')}>
-                      {c.label}
-                    </span>
-                  </label>
+              <div className="space-y-3">
+                {Object.entries(CATEGORY_GROUPS).map(([group, items]) => (
+                  <div key={group}>
+                    <p className="text-xs text-gray-400 font-medium mb-1">{group}</p>
+                    <div className="flex flex-col gap-1">
+                      {items.map(c => (
+                        <label key={c.value} className="flex items-center gap-2.5 cursor-pointer group">
+                          <input
+                            type="radio"
+                            name="category"
+                            value={c.value}
+                            checked={category === c.value}
+                            onChange={() => setCategory(c.value)}
+                            className="w-4 h-4 accent-coral"
+                          />
+                          <span className={[
+                            'text-sm transition-colors',
+                            category === c.value ? 'text-navy font-medium' : 'text-gray-600 group-hover:text-navy',
+                          ].join(' ')}>
+                            {c.icon} {c.label}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
