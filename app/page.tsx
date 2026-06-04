@@ -11,6 +11,24 @@ interface IngredientInput {
   unit: string;
 }
 
+interface SubstituteCandidate {
+  canonical_id: string;
+  name_ja: string;
+  name_en: string;
+  source_name: string | null;
+  source_url: string | null;
+  attribute_note: string;
+}
+
+interface Substitution {
+  type: 'replace' | 'reduce' | 'change_form' | 'reformulate';
+  message: string;
+  alternatives?: SubstituteCandidate[];
+  limit_value?: number | null;
+  limit_unit?: string | null;
+  suggested_form?: string;
+}
+
 interface Finding {
   ingredient_input: string;
   canonical_id: string | null;
@@ -23,6 +41,7 @@ interface Finding {
   condition_note: string | null;
   amount: number | null;
   unit: string | null;
+  substitution?: Substitution | null;
 }
 
 interface CountryResult {
@@ -129,7 +148,7 @@ export default function HomePage() {
   const [countries, setCountries] = useState<string[]>(['US', 'TW']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [results, setResults] = useState<{ productName: string; countryResults: CountryResult[] } | null>(null);
+  const [results, setResults] = useState<{ productName: string; productForm: string; countryResults: CountryResult[] } | null>(null);
 
   // ─── Actions ───────────────────────────────────────────────────────────────
 
@@ -202,7 +221,7 @@ export default function HomePage() {
         findings: a.findings ?? [],
       }));
 
-      setResults({ productName, countryResults });
+      setResults({ productName, productForm, countryResults });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -418,10 +437,10 @@ export default function HomePage() {
                 <div className="flex-1 min-w-0">
                   <h2 className="font-bold text-base leading-snug truncate">{results.productName}</h2>
                   <p className="text-[12px] mt-0.5" style={{ color: 'var(--faint)' }}>
-                    {PRODUCT_FORMS.find(pf => pf.value === productForm)?.label}
+                    {PRODUCT_FORMS.find(pf => pf.value === results.productForm)?.label}
                   </p>
                 </div>
-                <div className="flex gap-1.5 flex-wrap flex-shrink-0">
+                <div className="flex gap-1.5 flex-wrap flex-shrink-0 items-center">
                   {results.countryResults.map(r => (
                     <span
                       key={r.country}
@@ -434,6 +453,13 @@ export default function HomePage() {
                       {COUNTRIES.find(c => c.code === r.country)?.flag} {overallLabel(r.overall)}
                     </span>
                   ))}
+                  <button
+                    onClick={() => window.print()}
+                    className="no-print ml-1 px-3 py-1 rounded-lg text-[11px] font-semibold transition-colors"
+                    style={{ background: 'rgba(255,255,255,0.12)', color: '#fff', border: '1px solid rgba(255,255,255,0.2)' }}
+                  >
+                    レポート出力 ↓
+                  </button>
                 </div>
               </div>
             </div>
@@ -489,9 +515,8 @@ export default function HomePage() {
 // ─── Finding Row ─────────────────────────────────────────────────────────────
 
 function FindingRow({ finding, allCountryResults }: { finding: Finding; allCountryResults: CountryResult[] }) {
-  const { status, ingredient_input, name_ja, name_en, reason, condition_note, source_name, source_url, amount, unit, canonical_id } = finding;
+  const { status, ingredient_input, name_ja, name_en, reason, condition_note, source_name, source_url, amount, unit, canonical_id, substitution } = finding;
 
-  // Cross-country comparison chips
   const crossCountry = allCountryResults
     .map(cr => {
       const f = cr.findings.find(f2 => f2.canonical_id === canonical_id && canonical_id !== null);
@@ -500,15 +525,12 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
     .filter(Boolean) as { country: string; status: 'green' | 'red' | 'yellow' }[];
 
   const hasDifference = crossCountry.length > 1 && new Set(crossCountry.map(c => c.status)).size > 1;
-
   const stripClass = `strip-${status}`;
   const badgeClass = `badge-${status}`;
 
   return (
     <div className={`px-4 py-3 ${stripClass} flex gap-3 items-start`}>
-      <span
-        className={`flex-shrink-0 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center mt-0.5 ${badgeClass}`}
-      >
+      <span className={`flex-shrink-0 w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center mt-0.5 ${badgeClass}`}>
         {statusIcon(status)}
       </span>
 
@@ -517,9 +539,7 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
           <span className="font-semibold text-sm" style={{ color: 'var(--ink)' }}>
             {name_ja ?? ingredient_input}
           </span>
-          {name_en && (
-            <span className="text-[11px]" style={{ color: 'var(--faint)' }}>{name_en}</span>
-          )}
+          {name_en && <span className="text-[11px]" style={{ color: 'var(--faint)' }}>{name_en}</span>}
           {amount != null && unit && (
             <span className="text-[11px] font-mono px-1.5 rounded" style={{ background: 'var(--line-soft)', color: 'var(--muted)' }}>
               {amount}{unit}
@@ -530,20 +550,13 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
           </span>
         </div>
 
-        {/* Cross-country diff chips */}
         {hasDifference && (
           <div className="flex gap-1 mt-1 flex-wrap">
             {crossCountry.map(cc => {
-              const info = [
-                { code: 'US', flag: '🇺🇸' },
-                { code: 'TW', flag: '🇹🇼' },
-                { code: 'EU', flag: '🇪🇺' },
-              ].find(c => c.code === cc.country);
+              const info = [{ code: 'US', flag: '🇺🇸' }, { code: 'TW', flag: '🇹🇼' }, { code: 'EU', flag: '🇪🇺' }]
+                .find(c => c.code === cc.country);
               return (
-                <span
-                  key={cc.country}
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium badge-${cc.status}`}
-                >
+                <span key={cc.country} className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium badge-${cc.status}`}>
                   {info?.flag} {statusLabel(cc.status)}
                 </span>
               );
@@ -560,24 +573,82 @@ function FindingRow({ finding, allCountryResults }: { finding: Finding; allCount
         )}
 
         {source_url && (
-          <a
-            href={source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block mt-1.5 text-[11px] hover:underline"
-            style={{ color: 'var(--navy-600)' }}
-          >
+          <a href={source_url} target="_blank" rel="noopener noreferrer"
+            className="inline-block mt-1.5 text-[11px] hover:underline" style={{ color: 'var(--navy-600)' }}>
             {source_name ?? '出典'} ↗
           </a>
         )}
 
-        {/* Japan banned note */}
         {status === 'red' && name_ja && (name_ja.includes('赤色106') || name_ja.includes('赤色3号')) && (
           <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full font-medium" style={{ background: 'var(--check-soft)', color: 'var(--check)' }}>
             ⚠ 日本では使用可・輸出先で不可
           </div>
         )}
+
+        {/* Substitution section */}
+        {substitution && <SubstitutionBlock sub={substitution} />}
       </div>
+    </div>
+  );
+}
+
+// ─── Substitution Block ───────────────────────────────────────────────────────
+
+function SubstitutionBlock({ sub }: { sub: Substitution }) {
+  const isReformulate = sub.type === 'reformulate';
+
+  return (
+    <div
+      className="mt-2 rounded-lg px-3 py-2.5 text-[11px] space-y-1.5"
+      style={{
+        background: isReformulate ? 'var(--stop-soft)' : sub.type === 'replace' ? 'var(--go-soft)' : 'var(--check-soft)',
+        border: `1px solid ${isReformulate ? 'var(--stop-soft)' : sub.type === 'replace' ? 'var(--go-soft)' : 'var(--check-soft)'}`,
+      }}
+    >
+      <p className="font-semibold" style={{ color: isReformulate ? 'var(--stop)' : sub.type === 'replace' ? 'var(--go)' : 'var(--check)' }}>
+        {sub.type === 'replace' && '↔ 代替候補（再判定:適合）'}
+        {sub.type === 'reduce' && '↓ 減量ガイド'}
+        {sub.type === 'change_form' && '⇄ 形態変更ガイド'}
+        {sub.type === 'reformulate' && '✕ 要処方変更'}
+      </p>
+      <p style={{ color: 'var(--ink)' }}>{sub.message}</p>
+
+      {sub.type === 'replace' && sub.alternatives && sub.alternatives.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-0.5">
+          {sub.alternatives.map(alt => (
+            <div key={alt.canonical_id} className="flex flex-col gap-0.5">
+              <span
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium"
+                style={{ background: 'var(--go)', color: '#fff' }}
+              >
+                <span>✓</span>
+                <span>{alt.name_ja}</span>
+              </span>
+              {alt.attribute_note && (
+                <span className="text-[10px]" style={{ color: 'var(--muted)' }}>{alt.attribute_note}</span>
+              )}
+              {alt.source_url && (
+                <a href={alt.source_url} target="_blank" rel="noopener noreferrer"
+                  className="text-[10px] hover:underline" style={{ color: 'var(--navy-600)' }}>
+                  {alt.source_name ?? '出典'} ↗
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {sub.type === 'reduce' && sub.limit_value != null && (
+        <p className="font-mono text-[12px] font-bold" style={{ color: 'var(--check)' }}>
+          上限: {sub.limit_value}{sub.limit_unit ?? ''}
+        </p>
+      )}
+
+      {sub.type === 'change_form' && sub.suggested_form && (
+        <p style={{ color: 'var(--check)' }}>
+          推奨形態: <span className="font-semibold">{sub.suggested_form}</span>
+        </p>
+      )}
     </div>
   );
 }

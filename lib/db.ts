@@ -104,6 +104,17 @@ export function getIngredientByName(name: string): Ingredient | null {
   return null;
 }
 
+export function getIngredientsByFunctionTag(tag: string): Ingredient[] {
+  const db = getDb();
+  const all = db.prepare('SELECT * FROM ingredients').all() as Record<string, unknown>[];
+  return all
+    .filter(r => {
+      const tags: string[] = JSON.parse((r.function_tags as string) || '[]');
+      return tags.includes(tag);
+    })
+    .map(parseIngredient);
+}
+
 export function searchIngredients(query: string): Ingredient[] {
   const db = getDb();
   const lower = `%${query.toLowerCase()}%`;

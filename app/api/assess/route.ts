@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { normalizeIngredient } from '@/lib/normalize';
 import { assessIngredient, computeOverall } from '@/lib/engine';
 import { saveProduct, saveAssessment } from '@/lib/db';
+import { computeSubstitution } from '@/lib/substitution';
 import type { Product, ProductItem, Assessment } from '@/lib/types';
 
 interface AssessBody {
@@ -48,9 +49,11 @@ export async function POST(req: NextRequest) {
     const assessmentIds: string[] = [];
     const product_form = body.product_form ?? 'any';
     for (const country of body.countries) {
-      const findings = normalized.map(item =>
-        assessIngredient(item, country, body.category, product_form),
-      );
+      const findings = normalized.map(item => {
+        const finding = assessIngredient(item, country, body.category, product_form);
+        finding.substitution = computeSubstitution(item, finding, country, body.category, product_form);
+        return finding;
+      });
       const overall = computeOverall(findings);
       const assessment: Assessment = {
         id: uuidv4(),

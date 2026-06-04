@@ -39,6 +39,26 @@ export interface Product {
   items: ProductItem[];
 }
 
+export interface SubstituteCandidate {
+  canonical_id: string;
+  name_ja: string;
+  name_en: string;
+  source_name: string | null;
+  source_url: string | null;
+  attribute_note: string;
+}
+
+export type SubstitutionType = 'replace' | 'reduce' | 'change_form' | 'reformulate';
+
+export interface Substitution {
+  type: SubstitutionType;
+  message: string;
+  alternatives?: SubstituteCandidate[];
+  limit_value?: number | null;
+  limit_unit?: string | null;
+  suggested_form?: string;
+}
+
 export interface Finding {
   ingredient_input: string;
   canonical_id: string | null;
@@ -51,6 +71,7 @@ export interface Finding {
   condition_note: string | null;
   amount: number | null;
   unit: string | null;
+  substitution?: Substitution | null;
 }
 
 export interface Assessment {

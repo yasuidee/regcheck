@@ -147,6 +147,23 @@ body {
 /* ─── print ─── */
 @media print {
   header, footer, .no-print { display: none !important; }
-  body { background: white !important; }
+  body { background: white !important; font-size: 11pt; }
   .print-break { page-break-before: always; }
+
+  /* Show full results panel only */
+  aside { display: none !important; }
+  main { width: 100% !important; overflow: visible !important; }
+
+  /* Expand flex layout */
+  div[style*="height: calc"] { height: auto !important; flex-direction: column; }
+
+  /* Color overrides for print readability */
+  .badge-green  { background: #e2f4ed !important; color: #149B6B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .badge-red    { background: #fbe7e4 !important; color: #D43F33 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .badge-yellow { background: #fbf1dc !important; color: #C9881A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .strip-green  { border-left: 3px solid #149B6B !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .strip-red    { border-left: 3px solid #D43F33 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .strip-yellow { border-left: 3px solid #C9881A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  a[href]::after { content: " (" attr(href) ")"; font-size: 8pt; color: #647189; }
 }
