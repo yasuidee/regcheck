@@ -84,6 +84,9 @@ function computeMainIngredientSubstitution(
     }
   }
 
+  // reformulate only for red (confirmed NG); yellow = conditional check required, not a dead end
+  if (finding.status !== 'red') return null;
+
   return {
     type: 'reformulate',
     message: '現行の国・製品形態では解決策がありません。処方変更（成分除去・設計見直し）を検討してください。',
