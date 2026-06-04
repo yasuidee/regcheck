@@ -17,6 +17,7 @@ const seedData = require('./seed_v0.json') as {
   regulations: {
     country: string;
     category: string;
+    product_form?: string;
     ingredient_id: string;
     status: string;
     limit_value: number | null;
@@ -56,6 +57,7 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     country TEXT NOT NULL,
     category TEXT NOT NULL,
+    product_form TEXT NOT NULL DEFAULT 'any',
     ingredient_id TEXT NOT NULL,
     status TEXT NOT NULL,
     limit_value REAL,
@@ -96,8 +98,8 @@ const insertIngredient = db.prepare(`
 
 const insertRegulation = db.prepare(`
   INSERT INTO regulations
-    (country, category, ingredient_id, status, limit_value, limit_unit, condition_note, source_name, source_url, effective_date, last_verified_at)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (country, category, product_form, ingredient_id, status, limit_value, limit_unit, condition_note, source_name, source_url, effective_date, last_verified_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 `);
 
 for (const ing of seedData.ingredients) {
@@ -117,6 +119,7 @@ for (const reg of seedData.regulations) {
   insertRegulation.run(
     reg.country,
     reg.category,
+    reg.product_form ?? 'any',
     reg.ingredient_id,
     reg.status,
     reg.limit_value,

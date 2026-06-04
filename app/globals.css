@@ -3,47 +3,148 @@
 @tailwind utilities;
 
 :root {
+  --navy-900: #0E1B30;
+  --navy-800: #13243E;
+  --navy-700: #1D3253;
+  --navy-600: #2A4470;
   --navy: #1A3A5C;
   --navy-light: #234870;
+  --ink: #16202F;
+  --muted: #647189;
+  --faint: #8A94A6;
+  --paper: #F4F7FB;
+  --card: #FFFFFF;
+  --line: #E4EAF2;
+  --line-soft: #EEF2F8;
   --coral: #FF6B5C;
-  --coral-light: #FF8577;
-  --background: #F7F9FB;
+  --coral-deep: #E5503F;
+  --coral-soft: #FFEDE9;
+  --go: #149B6B;
+  --go-soft: #E2F4ED;
+  --stop: #D43F33;
+  --stop-soft: #FBE7E4;
+  --check: #C9881A;
+  --check-soft: #FBF1DC;
+  --background: #F4F7FB;
   --surface: #FFFFFF;
-  --border: #E4E9EF;
+  --border: #E4EAF2;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background-color: var(--background);
-  color: #1a2a3a;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'Hanken Grotesk', 'Zen Kaku Gothic New', system-ui, sans-serif;
   font-feature-settings: "kern" 1, "liga" 1;
   -webkit-font-smoothing: antialiased;
 }
 
-/* ステップインジケーター */
+/* ─── Status strips ─── */
+.strip-green  { border-left: 3px solid var(--go); }
+.strip-red    { border-left: 3px solid var(--stop); }
+.strip-yellow { border-left: 3px solid var(--check); }
+
+/* Badge colors */
+.badge-green  { background: var(--go-soft); color: var(--go); }
+.badge-red    { background: var(--stop-soft); color: var(--stop); }
+.badge-yellow { background: var(--check-soft); color: var(--check); }
+
+/* ─── Segmented control ─── */
+.seg-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.12s ease;
+  white-space: nowrap;
+}
+.seg-btn:hover {
+  border-color: var(--navy-600);
+  color: var(--navy);
+}
+.seg-btn.active {
+  background: var(--navy-700);
+  border-color: var(--navy-700);
+  color: #fff;
+}
+
+/* ─── Country toggle ─── */
+.country-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.12s ease;
+  user-select: none;
+}
+.country-toggle:hover { border-color: var(--navy-600); color: var(--ink); }
+.country-toggle.active {
+  background: var(--navy-800);
+  border-color: var(--navy-800);
+  color: #fff;
+}
+
+/* ─── Chip (ingredient) ─── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 12px;
+  background: var(--line-soft);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* ─── Rise animation for results ─── */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: rise 0.25s ease both; }
+
+/* ─── Empty state ring ─── */
+.empty-ring {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 2px dashed var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── Step indicator ─── */
 .step-connector {
   flex: 1;
   height: 2px;
-  background: #E4E9EF;
+  background: var(--line);
 }
 .step-connector.active {
-  background: #1A3A5C;
+  background: var(--navy);
 }
 
-/* 信号機カード */
-.status-card-green  { border-left: 4px solid #22c55e; }
-.status-card-red    { border-left: 4px solid #ef4444; }
-.status-card-yellow { border-left: 4px solid #eab308; }
-
-/* スムーズアコーディオン */
+/* ─── Accordion ─── */
 .accordion-body {
-  animation: slideDown 0.15s ease-out;
-}
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  animation: rise 0.15s ease-out;
 }
 
-/* print */
+/* ─── print ─── */
 @media print {
   header, footer, .no-print { display: none !important; }
   body { background: white !important; }

@@ -8,6 +8,7 @@ import type { Product, ProductItem, Assessment } from '@/lib/types';
 interface AssessBody {
   product_name: string;
   category: string;
+  product_form?: string;
   countries: string[];
   ingredients: { name: string; amount?: number | null; unit?: string | null }[];
 }
@@ -45,9 +46,10 @@ export async function POST(req: NextRequest) {
 
     // Run assessments per country
     const assessmentIds: string[] = [];
+    const product_form = body.product_form ?? 'any';
     for (const country of body.countries) {
       const findings = normalized.map(item =>
-        assessIngredient(item, country, body.category),
+        assessIngredient(item, country, body.category, product_form),
       );
       const overall = computeOverall(findings);
       const assessment: Assessment = {

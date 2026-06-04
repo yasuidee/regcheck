@@ -11,10 +11,11 @@ export interface Ingredient {
 
 export interface Regulation {
   id: number;
-  country: string; // 'US' | 'TW'
-  category: string; // 'tea' | 'health_tea' | 'powder_drink'
+  country: string; // 'US' | 'TW' | 'EU'
+  category: string; // 'tea' | 'health_tea' | 'powder_drink' | 'all'
+  product_form: string; // 'beverage' | 'supplement' | 'powder' | 'any'
   ingredient_id: string;
-  status: 'banned' | 'limited' | 'needs_filing' | 'allowed' | 'conditional';
+  status: 'banned' | 'limited' | 'needs_filing' | 'allowed' | 'conditional' | 'unverified' | 'claim_restricted';
   limit_value: number | null;
   limit_unit: string | null;
   condition_note: string | null;

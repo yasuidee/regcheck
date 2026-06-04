@@ -40,6 +40,7 @@ function initSchema(db: Database.Database) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       country TEXT NOT NULL,
       category TEXT NOT NULL,
+      product_form TEXT NOT NULL DEFAULT 'any',
       ingredient_id TEXT NOT NULL,
       status TEXT NOT NULL,
       limit_value REAL,
@@ -85,11 +86,18 @@ export function getIngredientByName(name: string): Ingredient | null {
   ).get(lower, lower) as Record<string, unknown> | undefined;
   if (row) return parseIngredient(row);
 
-  // Search synonyms
+  // Search synonyms (exact)
   const all = db.prepare('SELECT * FROM ingredients').all() as Record<string, unknown>[];
   for (const r of all) {
     const synonyms: string[] = JSON.parse((r.synonyms as string) || '[]');
     if (synonyms.some(s => s.toLowerCase() === lower)) {
+      return parseIngredient(r);
+    }
+  }
+  // Partial synonym match (contains)
+  for (const r of all) {
+    const synonyms: string[] = JSON.parse((r.synonyms as string) || '[]');
+    if (synonyms.some(s => lower.includes(s.toLowerCase()) || s.toLowerCase().includes(lower))) {
       return parseIngredient(r);
     }
   }
@@ -118,13 +126,15 @@ function parseIngredient(row: Record<string, unknown>): Ingredient {
   };
 }
 
-export function getRegulations(ingredient_id: string, country: string, category: string): Regulation[] {
+export function getRegulations(ingredient_id: string, country: string, category: string, product_form: string = 'any'): Regulation[] {
   const db = getDb();
-  // Try exact category first, then wildcard
   const rows = db.prepare(
-    "SELECT * FROM regulations WHERE ingredient_id = ? AND country = ? AND (category = ? OR category = 'all')"
-  ).all(ingredient_id, country, category) as Regulation[];
-  return rows;
+    "SELECT * FROM regulations WHERE ingredient_id = ? AND country = ? AND (category = ? OR category = 'all') AND (product_form = ? OR product_form = 'any')"
+  ).all(ingredient_id, country, category, product_form) as Record<string, unknown>[];
+  return rows.map(r => ({
+    ...r,
+    product_form: (r.product_form as string) || 'any',
+  })) as Regulation[];
 }
 
 export function saveProduct(product: Product): void {

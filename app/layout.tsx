@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+// eslint-disable-next-line @next/next/no-page-custom-font
 
 export const metadata: Metadata = {
   title: 'RegCheck - 食品成分 輸出規制スクリーニング',
@@ -9,32 +10,37 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ja">
-      <body className="min-h-screen bg-background flex flex-col">
-        <header className="bg-navy text-white shadow-md print:hidden">
-          <div className="max-w-4xl mx-auto px-5 py-4 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-coral flex items-center justify-center font-bold text-white text-sm tracking-tight select-none">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" />
+      </head>
+      <body className="min-h-screen bg-[--paper] flex flex-col">
+        <header className="print:hidden" style={{ background: 'var(--navy-900)', borderBottom: '1px solid var(--navy-800)' }}>
+          <div className="px-5 py-3.5 flex items-center gap-3">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-white text-sm tracking-tight select-none flex-shrink-0" style={{ background: 'var(--coral)' }}>
               R
             </div>
-            <a href="/" className="text-lg font-bold tracking-tight hover:opacity-90 transition-opacity">
+            <a href="/" className="text-base font-bold tracking-tight hover:opacity-90 transition-opacity text-white">
               RegCheck
             </a>
-            <span className="hidden sm:block text-xs text-blue-200 border-l border-white/20 pl-3 ml-1">
+            <span className="hidden sm:block text-xs pl-3 ml-1" style={{ color: 'var(--faint)', borderLeft: '1px solid var(--navy-700)' }}>
               食品成分 輸出規制スクリーニング
             </span>
             <div className="ml-auto">
-              <span className="text-xs bg-white/10 text-blue-100 px-2.5 py-1 rounded-full">
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.1)', color: 'var(--faint)' }}>
                 MVP β
               </span>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
+        <main className="flex-1 w-full">
           {children}
         </main>
 
-        <footer className="border-t border-gray-200 py-5 text-center text-xs text-gray-400 print:hidden">
-          © 2024 RegCheck MVP — 事前スクリーニングツール。通関・適法性を保証しません。
+        <footer className="py-3.5 text-center text-[11px] print:hidden" style={{ borderTop: '1px solid var(--line)', color: 'var(--faint)', background: 'var(--card)' }}>
+          © 2026 RegCheck MVP — 事前スクリーニングツール。通関・適法性を保証しません。
         </footer>
       </body>
     </html>

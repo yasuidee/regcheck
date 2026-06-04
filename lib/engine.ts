@@ -5,6 +5,7 @@ export function assessIngredient(
   item: ProductItem,
   country: string,
   category: string,
+  product_form: string = 'any',
 ): Finding {
   const { ingredient_input, canonical_id, amount, unit } = item;
 
@@ -36,7 +37,7 @@ export function assessIngredient(
     };
   }
 
-  const regs = getRegulations(canonical_id, country, category);
+  const regs = getRegulations(canonical_id, country, category, product_form);
 
   if (regs.length === 0) {
     return {
@@ -170,6 +171,36 @@ export function assessIngredient(
         unit,
       };
 
+    case 'unverified':
+      return {
+        ingredient_input,
+        canonical_id,
+        name_ja,
+        name_en,
+        status: 'yellow',
+        reason: `一次情報未確認。要専門家確認。`,
+        source_name: reg.source_name,
+        source_url: reg.source_url,
+        condition_note: reg.condition_note,
+        amount,
+        unit,
+      };
+
+    case 'claim_restricted':
+      return {
+        ingredient_input,
+        canonical_id,
+        name_ja,
+        name_en,
+        status: 'yellow',
+        reason: `成分自体は許容ですが、効能・健康クレームが規制対象です。表示内容を確認してください。`,
+        source_name: reg.source_name,
+        source_url: reg.source_url,
+        condition_note: reg.condition_note,
+        amount,
+        unit,
+      };
+
     default:
       return {
         ingredient_input,
@@ -193,6 +224,8 @@ function statusSeverity(status: string): number {
     limited: 3,
     conditional: 2,
     needs_filing: 1,
+    claim_restricted: 1,
+    unverified: 1,
     allowed: 0,
   };
   return map[status] ?? 0;
