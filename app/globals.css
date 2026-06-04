@@ -4,11 +4,48 @@
 
 :root {
   --navy: #1A3A5C;
+  --navy-light: #234870;
   --coral: #FF6B5C;
+  --coral-light: #FF8577;
   --background: #F7F9FB;
+  --surface: #FFFFFF;
+  --border: #E4E9EF;
 }
 
 body {
   background-color: var(--background);
-  color: #1a1a1a;
+  color: #1a2a3a;
+  font-feature-settings: "kern" 1, "liga" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ステップインジケーター */
+.step-connector {
+  flex: 1;
+  height: 2px;
+  background: #E4E9EF;
+}
+.step-connector.active {
+  background: #1A3A5C;
+}
+
+/* 信号機カード */
+.status-card-green  { border-left: 4px solid #22c55e; }
+.status-card-red    { border-left: 4px solid #ef4444; }
+.status-card-yellow { border-left: 4px solid #eab308; }
+
+/* スムーズアコーディオン */
+.accordion-body {
+  animation: slideDown 0.15s ease-out;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* print */
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: white !important; }
+  .print-break { page-break-before: always; }
 }
