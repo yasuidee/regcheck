@@ -27,11 +27,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span className="hidden sm:block text-xs pl-3 ml-1" style={{ color: 'var(--faint)', borderLeft: '1px solid var(--navy-700)' }}>
               食品成分 輸出規制スクリーニング
             </span>
-            <div className="ml-auto">
+            <nav className="ml-auto flex items-center gap-3">
+              <a href="/history" className="text-[12px] font-medium hover:opacity-80 transition-opacity" style={{ color: 'var(--faint)' }}>
+                履歴
+              </a>
               <span className="text-[11px] px-2.5 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.1)', color: 'var(--faint)' }}>
                 MVP β
               </span>
-            </div>
+            </nav>
           </div>
         </header>
 

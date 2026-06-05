@@ -204,6 +204,28 @@ export function getAssessment(id: string): Assessment | null {
   };
 }
 
+export interface ProductSummary {
+  id: string;
+  name: string;
+  category: string;
+  created_at: string;
+  assessments: { country: string; overall: 'green' | 'red' | 'yellow' }[];
+}
+
+export function getProductSummaries(): ProductSummary[] {
+  const db = getDb();
+  const products = db.prepare(
+    'SELECT p.id, p.name, p.category, MIN(a.created_at) as created_at FROM products p LEFT JOIN assessments a ON p.id = a.product_id GROUP BY p.id ORDER BY created_at DESC'
+  ).all() as { id: string; name: string; category: string; created_at: string }[];
+
+  return products.map(p => {
+    const assessments = db.prepare(
+      'SELECT country, overall FROM assessments WHERE product_id = ?'
+    ).all(p.id) as { country: string; overall: 'green' | 'red' | 'yellow' }[];
+    return { id: p.id, name: p.name, category: p.category, created_at: p.created_at, assessments };
+  });
+}
+
 export function getAllAssessmentsByProductId(product_id: string): Assessment[] {
   const db = getDb();
   const rows = db.prepare('SELECT * FROM assessments WHERE product_id = ?').all(product_id) as Record<string, unknown>[];
